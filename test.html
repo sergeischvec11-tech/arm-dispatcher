@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>SQLite test</title>
+</head>
+<body>
+<pre id="out">loading...</pre>
+<script src="vendor/sql-wasm-b64.js"></script>
+<script src="vendor/sql-wasm.js"></script>
+<script>
+(async () => {
+  try {
+    const bin = Uint8Array.from(atob(window.SQL_WASM_BASE64), c => c.charCodeAt(0));
+    const SQL = await initSqlJs({ wasmBinary: bin });
+    const db = new SQL.Database();
+    db.run("CREATE TABLE t(id INTEGER PRIMARY KEY, name TEXT); INSERT INTO t(name) VALUES ('рейс'),('заявка');");
+    const res = db.exec("SELECT id, name FROM t ORDER BY id");
+    document.getElementById('out').textContent = 'SQLITE_OK ' + JSON.stringify(res[0].values);
+    document.title = 'SQLITE_OK';
+  } catch (e) {
+    document.getElementById('out').textContent = 'SQLITE_ERR ' + e.message;
+    document.title = 'SQLITE_ERR';
+  }
+})();
+</script>
+</body>
+</html>
